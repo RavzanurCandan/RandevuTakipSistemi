@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -84,11 +85,17 @@ def randevulari_yukle() -> list[Randevu]:
             if durum not in {ACTIVE, COMPLETED, CANCELLED}:
                 raise ValueError(f"{sira}. kayitta bilinmeyen durum: {durum}")
             fiyat = SERVICES[hizmet]
+            ucret = float(veri.get("ucret", fiyat["ucret"]))
+            maliyet = float(veri.get("maliyet", fiyat["maliyet"]))
+            if not math.isfinite(ucret) or not math.isfinite(maliyet) or ucret < 0 or maliyet < 0:
+                raise ValueError(f"{sira}. kayitta ucret ve maliyet sifir veya daha buyuk, sonlu sayilar olmali.")
+            randevu_id = int(veri.get("id", sira))
+            if randevu_id <= 0:
+                raise ValueError(f"{sira}. kayitta randevu ID pozitif olmali.")
             randevular.append(Randevu(
                 ad=ad, tarih=tarih, saat=saat, hizmet=hizmet,
-                ucret=float(veri.get("ucret", fiyat["ucret"])),
-                maliyet=float(veri.get("maliyet", fiyat["maliyet"])),
-                durum=durum, id=int(veri.get("id", sira)),
+                ucret=ucret, maliyet=maliyet,
+                durum=durum, id=randevu_id,
             ))
         idler = [r.id for r in randevular]
         if len(idler) != len(set(idler)):
@@ -182,9 +189,9 @@ def gelir_kar_hesapla(randevular: list[Randevu]) -> None:
     print(f"Kar marji: %{marj:.2f}")
     print(f"Ortalama hizmet ucreti (NumPy): {ortalama:.2f} TL")
     tablo = pd.DataFrame([{"Hizmet": r.hizmet, "Gelir": r.ucret, "Kar": r.kar} for r in tamamlananlar])
-    ozet = tablo.groupby("Hizmet", as_index=False).agg(
+    ozet = tablo.groupby("Hizmet").agg(
         Tamamlanan_Randevu=("Hizmet", "count"), Gelir=("Gelir", "sum"), Kar=("Kar", "sum")
-    )
+    ).reindex(SERVICES.keys(), fill_value=0).rename_axis("Hizmet").reset_index()
     print("\nHizmet turune gore ozet (Pandas):")
     print(ozet.to_string(index=False, formatters={"Gelir": "{:.2f}".format, "Kar": "{:.2f}".format}))
 
