@@ -49,3 +49,13 @@ Tarih `YYYY-AA-GG`, saat `SS:DD` biçiminde girilir; randevular tam saatte başl
 
 - Python kaynak kodu, JSON kayıt dosyası ve bu README proje klasöründedir.
 - PDF, GitHub bağlantısı ve en az 5 anlamlı commit de istiyor. Kendi GitHub deponuzu oluşturup bu klasörü oraya yükleyin ve geliştirme adımlarını ayrı, anlamlı commit'lerle kaydedin; burada GitHub hesabınıza erişmeden bağlantı veya commit geçmişi oluşturulmadı.
+
+## Kontrolleri çalıştırma
+
+Proje klasöründeki VS Code terminalinde:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+VS Code **Terminal > Run Task** menüsünden `Odev kontrollerini calistir` görevini de seçebilirsiniz. Kontroller örnek veri dağılımını, tam saat kuralını, bozuk ücret verisinin reddedilmesini ve raporun tüm hizmetleri göstermesini inceler.
